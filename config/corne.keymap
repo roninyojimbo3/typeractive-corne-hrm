@@ -1,44 +1,22 @@
 /*
- * Silso Typeractive Wireless Corne — TOTEM workflow port
- * 42-key Corne version with extra outside columns retained.
- *
- * Updated to match current TOTEM dongle workflow:
- * - Same thumb workflow retained:
- *     DEL/ESC | TAB/NAV | BSPC/NUM || SPACE | SHIFT | ENTER
- * - Added current TOTEM-style combos, corrected for Corne 42-key positions:
- *     GAME toggle = left three thumbs: DEL/ESC + TAB/NAV + BSPC/NUM
- *     BT momentary = right three thumbs: SPACE + SHIFT + ENTER
- *     Dvorak toggle = T + Y
- *     Colemak toggle = G + H
- *     Workman toggle = B + N
- * - Added Function, Dvorak, Colemak, and Workman layers
- * - BT layer updated:
- *     Q = Ctrl+Alt+Delete
- *     W = 10.Yojimbo
- *     E = USB output
- *     R = BLE output
- *     Y = clear all pairings
- *     H = clear current profile
- *     P = bootloader
- *     / = sys reset
- *     CAPS = Studio unlock
+ * Silso Typeractive Corne 42-key — November 30 TOTEM layout port.
+ * Core 38 positions are mapped directly from the exported TOTEM keymap.
+ * Corne extras: TAB/Function, Backspace, Control, Escape.
+ * 10 Bluetooth slots; Studio; existing HRM timings and nice!view support.
  */
-
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/pointing.h>
 #include <dt-bindings/zmk/outputs.h>
 
-#define BASE    0
-#define NUM     1
-#define NAV     2
-#define BT      3
-#define GAME    4
-#define FUN     5
-#define DVORAK  6
-#define COLEMAK 7
-#define WORKMAN 8
+#define BASE     0
+#define MOUSE    1
+#define NAV      2
+#define SYMBOL   3
+#define BT       4
+#define GAME     5
+#define FUN      6
 
 &mt {
     quick-tap-ms = <100>;
@@ -65,7 +43,7 @@
             tap-ms = <40>;
             bindings =
                 <&kp N1>,
-                <&kp N0>,
+                <&kp N1>,
                 <&kp DOT>,
                 <&kp LS(Y)>,
                 <&kp O>,
@@ -76,14 +54,44 @@
                 <&kp O>;
         };
 
-        gif: gif {
+        inhal: inhal {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            bindings =
-                <&macro_press &kp LSHFT>,
-                <&macro_tap &kp N2>,
-                <&macro_release &kp LSHFT>,
-                <&macro_tap &kp G &kp I &kp F>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings = <&kp I>, <&kp N>, <&kp H>, <&kp A>, <&kp L>;
+        };
+
+        bland: bland {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings = <&kp B>, <&kp L>, <&kp A>, <&kp N>, <&kp D>;
+        };
+
+        vent: vent {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings = <&kp V>, <&kp E>, <&kp N>, <&kp T>;
+        };
+
+        niv: niv {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings = <&kp N>, <&kp I>, <&kp V>;
+        };
+
+        osa: osa {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings = <&kp O>, <&kp S>, <&kp A>;
         };
     };
 
@@ -113,189 +121,92 @@
 
     combos {
         compatible = "zmk,combos";
-
-        /*
-         * Corne 42-key position map:
-         *
-         * Row 1:  0  1  2  3  4  5    6  7  8  9 10 11
-         * Row 2: 12 13 14 15 16 17   18 19 20 21 22 23
-         * Row 3: 24 25 26 27 28 29   30 31 32 33 34 35
-         * Thumb:             36 37 38   39 40 41
-         */
-
+        // Original Corne game toggle retained; physical positions do not change.
         combo_game_toggle {
             timeout-ms = <120>;
             key-positions = <36 37 38>;
+            layers = <BASE GAME>;
             bindings = <&tog GAME>;
         };
-
-        combo_bt_layer {
+        // Earlier TOTEM game chord, on the same physical home-row positions.
+        combo_totem_game_toggle {
             timeout-ms = <120>;
-            key-positions = <39 40 41>;
-            bindings = <&mo BT>;
-        };
-
-        combo_dvorak_toggle {
-            timeout-ms = <120>;
-            key-positions = <5 6>;
-            bindings = <&tog DVORAK>;
-        };
-
-        combo_colemak_toggle {
-            timeout-ms = <120>;
-            key-positions = <17 18>;
-            bindings = <&tog COLEMAK>;
-        };
-
-        combo_workman_toggle {
-            timeout-ms = <120>;
-            key-positions = <29 30>;
-            bindings = <&tog WORKMAN>;
+            key-positions = <13 14 15 16>;
+            layers = <BASE GAME>;
+            bindings = <&tog GAME>;
         };
     };
 
     keymap {
         compatible = "zmk,keymap";
 
-        default_layer {
-            display-name = "Base";
-// -----------------------------------------------------------------------------------------
-// |  ~   |  Q  |  W  |  E  |  R  |  T  |   |  Y  |  U   |  I  |  O  |  P  |   \   |
-// |  [   | A/GU| S/AL| D/CT| F/SH|  G  |   |  H  | J/SH | K/CT| L/AL| ;/GU|   '   |
-// |  ]   |  Z  |  X  |  C  |  V  |  B  |   |  N  |  M   |  ,  |  .  |  /  | CAPS  |
-//                  TAB/NAV | BSPC/NUM | DEL/ESC || ENTER | SPACE | FUNCTION
+        base_layer {
+            display-name = "BASE";
             bindings = <
-&kp GRAVE  &kp Q         &kp W       &kp E        &kp R          &kp T           &kp Y        &kp U          &kp I        &kp O       &kp P          &kp BSLH
-&kp LBKT   &hml LGUI A   &hml LALT S &hml LCTRL D &hml LSHIFT F  &kp G           &kp H        &hmr RSHIFT J  &hmr RCTRL K  &hmr LALT L &hmr RGUI SEMI &kp SQT
-&kp RBKT   &kp Z         &kp X       &kp C        &kp V          &kp B           &kp N        &kp M          &kp COMMA    &kp DOT     &kp FSLH       &kp CAPS
-                                     &lt NAV TAB  &lt NUM BSPC    &mt ESC DEL                  &kp RET      &kp SPACE    &mo FUN
+                &lt FUN TAB        &kp Q              &kp W              &kp E              &kp R              &kp T              &kp Y              &kp U              &kp I              &kp O              &kp P              &kp BSPC
+                &kp LCTRL          &hml LGUI A        &hml LALT S        &hml LCTRL D       &hml LSHIFT F      &kp G              &kp H              &hmr RSHIFT J      &hmr LCTRL K       &hmr LALT L        &hmr LGUI SEMI     &kp ESC
+                &mo MOUSE          &kp Z              &kp X              &kp C              &kp V              &kp B              &kp N              &kp M              &kp COMMA          &kp DOT            &kp FSLH           &kp SQT
+                                                            &mo NAV            &lt SYMBOL BSPC    &mt ESC DEL        &kp RET            &kp SPACE          &lt BT TAB
             >;
         };
 
-        lower_layer {
-            display-name = "Num";
-// -----------------------------------------------------------------------------------------
-// |      |  1  |  2  |  3  |  4  |  5  |   |  6  |  7  |  8  |  9  |  0  |      |
-// |      |  !  |  @  |  #  |  $  |  %  |   |  -  |  =  |  [  |  ]  |  \  |      |
-// | CAPS |  ^  |  &  |  *  |  (  |  )  |   |  _  |  +  |  {  |  }  |  |  |  `   |
-//                    |     |     |     |   |     |     |     |
-//
-// This matches the current Totem dongle NUM layer.
-// Extra Corne outer keys are retained:
-// - Top-left/top-right and middle-left/middle-right stay transparent.
-// - Bottom-left = Caps Lock.
-// - Bottom-right = tap Grave, hold Shift+Grave.
-
+        mouse_layer {
+            display-name = "MOUSE";
             bindings = <
-&trans       &kp NUMBER_1      &kp NUMBER_2      &kp NUMBER_3      &kp NUMBER_4      &kp NUMBER_5      &kp NUMBER_6   &kp N7         &kp N8                &kp N9                 &kp NUMBER_0             &trans
-&trans       &kp LS(NUMBER_1)  &kp LS(NUMBER_2)  &kp LS(NUMBER_3)  &kp LS(NUMBER_4)  &kp LS(N5)        &kp MINUS      &kp EQUAL      &kp LEFT_BRACKET      &kp RIGHT_BRACKET      &kp NON_US_BACKSLASH     &trans
-&kp CAPSLOCK &kp LS(NUMBER_6)  &kp LS(N7)        &kp LS(N8)        &kp LS(N9)        &kp LS(N0)        &kp LS(MINUS)  &kp LS(EQUAL)  &kp LS(LEFT_BRACKET)  &kp LS(RIGHT_BRACKET)  &kp LS(NON_US_BACKSLASH) &mt LS(GRAVE) GRAVE
-                                                    &trans            &trans            &trans            &trans         &trans         &trans
+                &none              &inhal             &bland             &vent              &niv               &osa               &msc 15            &mkp LCLK          &mmv 64536         &mkp RCLK          &msc 4293984256    &none
+                &none              &kp F11            &kp F12            &none              &kp RET            &none              &msc 65521         &mmv 4229431296    &mmv 1000          &mmv 65536000      &msc 983040        &none
+                &none              &kp RS(LC(G))      &kp RC(K)          &kp LC(CAPS)       &none              &none              &none              &mkp MCLK          &mkp MB4           &mkp MB5           &none              &none
+                                                            &trans             &trans             &trans             &mkp LCLK          &mkp RCLK          &trans
             >;
         };
-        raise_layer {
-            display-name = "Nav";
-// -----------------------------------------------------------------------------------------
-// |      |     |     |  ↑  |     | HOME|   | PGUP| LCK | MS↑ | RCK | SC↑ |      |
-// |      |     |  ←  |  ↓  |  →  | END |   | PGDN| MS← | MS↓ | MS→ | SC↓ |      |
-// | PREV |PLAY |NEXT | VDN | VUP |MUTE |   |     | MB3 | MB4 | MB5 | SC← | SC→  |
 
+        nav_layer {
+            display-name = "NAV";
             bindings = <
-&none      &none       &none       &kp UP       &none         &kp HOME     &kp PG_UP     &mkp LCLK       &mmv MOVE_UP     &mkp RCLK        &msc SCRL_UP    &none
-&none      &none       &kp LEFT    &kp DOWN     &kp RIGHT     &kp END      &kp PG_DN     &mmv MOVE_LEFT  &mmv MOVE_DOWN   &mmv MOVE_RIGHT  &msc SCRL_DOWN  &none
-&kp C_PREV &kp C_PLAY  &kp C_NEXT  &kp C_VOL_DN &kp C_VOL_UP  &kp C_MUTE   &none         &mkp MCLK       &mkp MB4         &mkp MB5         &msc SCRL_LEFT  &msc SCRL_RIGHT
-                                                 &trans       &trans       &trans        &trans          &trans           &mo BT
+                &trans             &kp HOME           &kp LS(TAB)        &kp UP             &kp TAB            &kp PGUP           &kp KP_SLASH       &kp KP_N7          &kp KP_N8          &kp KP_N9          &kp KP_MINUS       &trans
+                &trans             &kp END            &kp LEFT           &kp DOWN           &kp RIGHT          &kp PGDN           &kp KP_ASTERISK    &kp KP_N4          &kp KP_N5          &kp KP_N6          &kp KP_PLUS        &trans
+                &kp LC(A)          &kp LC(F)          &kp LC(X)          &kp LC(C)          &kp LC(V)          &kp LC(B)          &kp KP_EQUAL       &kp KP_N1          &kp KP_N2          &kp KP_N3          &kp 458885         &kp KP_NUM
+                                                            &trans             &trans             &trans             &kp KP_ENTER       &kp KP_DOT         &kp KP_N0
+            >;
+        };
+
+        symbol_layer {
+            display-name = "SYMBOL";
+            bindings = <
+                &trans             &kp N1             &kp N2             &kp N3             &kp N4             &kp N5             &kp N6             &kp N7             &kp N8             &kp N9             &kp N0             &trans
+                &trans             &kp LS(N1)         &kp LS(N2)         &kp LS(N3)         &kp LS(N4)         &kp LS(N5)         &kp MINUS          &kp EQUAL          &kp LBKT           &kp RBKT           &kp BSLH           &trans
+                &kp CAPS           &kp LS(N6)         &kp LS(N7)         &kp LS(N8)         &kp LS(N9)         &kp LS(N0)         &kp LS(MINUS)      &kp LS(EQUAL)      &kp LS(LBKT)       &kp LS(RBKT)       &kp LS(BSLH)       &kp LS(GRAVE)
+                                                            &trans             &trans             &trans             &trans             &trans             &trans
             >;
         };
 
         bt_layer {
             display-name = "BT";
-// -----------------------------------------------------------------------------------------
-// |      | C+A+D| USER| USB | BLE |     |   |CLRALL|     |     |     |BOOT |      |
-// |      | BT6 | BT7 | BT8 | BT9 | BT10|   | CLR |     |     |     |     |      |
-// |      | BT1 | BT2 | BT3 | BT4 | BT5 |   |     |     |     |     |RESET|STUDIO|
-
             bindings = <
-&none      &cad_macro   &username_macro &out OUT_USB  &out OUT_BLE  &none        &bt BT_CLR_ALL &none       &none       &none       &bootloader &none
-&none      &bt BT_SEL 5 &bt BT_SEL 6    &bt BT_SEL 7  &bt BT_SEL 8  &bt BT_SEL 9 &bt BT_CLR     &none       &none       &none       &none       &none
-&none      &bt BT_SEL 0 &bt BT_SEL 1    &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4 &none          &none       &none       &none       &sys_reset  &studio_unlock
-                                                  &trans       &trans       &trans         &trans      &trans      &trans
+                &none              &cad_macro         &username_macro    &out OUT_USB       &out OUT_BLE       &none              &bt BT_CLR_ALL     &none              &none              &none              &bootloader        &none
+                &none              &bt BT_SEL 5       &bt BT_SEL 6       &bt BT_SEL 7       &bt BT_SEL 8       &bt BT_SEL 9       &bt BT_CLR         &none              &none              &none              &none              &none
+                &trans             &bt BT_SEL 0       &bt BT_SEL 1       &bt BT_SEL 2       &bt BT_SEL 3       &bt BT_SEL 4       &none              &none              &none              &none              &sys_reset         &studio_unlock
+                                                            &trans             &trans             &trans             &trans             &trans             &trans
             >;
         };
 
         game_layer {
-            display-name = "Game";
-// -----------------------------------------------------------------------------------------
-// | ESC |  Q  |  W  |  E  |  R  |  T  |   |  7  |  8  |  9  |  0  |  UP  |  P  |
-// | TAB |  A  |  S  |  D  |  F  |  G  |   |  4  |  5  |  6  | LEFT| DOWN |RGHT |
-// |SHFT |  Z  |  X  |  C  |  V  |  B  |   |  1  |  2  |  3  |  M  |  I   |  J  |
-//                    |CTRL |BSPC |SPACE|   | ENT | ALT | DEL |
-
+            display-name = "GAME";
             bindings = <
-&kp ESC    &kp Q     &kp W     &kp E     &kp R     &kp T       &kp N7    &kp N8    &kp N9    &kp N0     &kp UP     &kp P
-&kp TAB    &kp A     &kp S     &kp D     &kp F     &kp G       &kp N4    &kp N5    &kp N6    &kp LEFT   &kp DOWN   &kp RIGHT
-&kp LSHFT  &kp Z     &kp X     &kp C     &kp V     &kp B       &kp N1    &kp N2    &kp N3    &kp M      &kp I      &kp J
-                      &kp LCTRL &kp BSPC  &kp SPACE             &kp RET   &kp LALT  &kp DEL
+                &none              &kp TAB            &kp Q              &kp W              &kp E              &kp R              &kp N7             &kp N8             &kp N9             &kp N0             &kp ESC            &none
+                &none              &kp LSHIFT         &kp A              &kp S              &kp D              &kp F              &kp N4             &kp N5             &kp N6             &kp I              &kp UP             &none
+                &kp LCTRL          &kp C              &kp X              &kp Z              &kp V              &kp G              &kp N1             &kp N2             &kp N3             &kp LEFT           &kp DOWN           &kp RIGHT
+                                                            &kp ESC            &kp LALT           &kp SPACE          &kp RET            &kp LALT           &kp DEL
             >;
         };
 
-        function_layer {
+        fun_layer {
             display-name = "Function";
-// -----------------------------------------------------------------------------------------
-// |      | F1 | F2 | F3 | F4 | F5 |   | F6 | F7 | F8 | F9 | F10|      |
-// |      | F11| F12|    |    |    |   |    |    |    |    |    |      |
-// |      |    |    |    |    |    |   |    |    |    |    |    |      |
-
             bindings = <
-&trans     &kp F1     &kp F2     &kp F3      &kp F4      &kp F5      &kp F6      &kp F7      &kp F8      &kp F9      &kp F10     &trans
-&trans     &kp F11    &kp F12    &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans
-&trans     &trans     &trans     &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans
-                                                &trans     &trans     &trans      &trans      &trans      &trans
-            >;
-        };
-
-        dvorak_layer {
-            display-name = "Dvorak";
-// -----------------------------------------------------------------------------------------
-// |      |  '  |  ,  |  .  |  P  |  Y  |   |  F  |  G  |  C  |  R  |  L  |      |
-// |      | A/GU| O/AL| E/CT| U/SH|  I  |   |  D  | H/SH| T/CT| N/AL| S/GU|      |
-// |      |     |  ;  |  Q  |  J  |  K  |   |  X  |  B  |  M  |  W  |  V  |  Z   |
-
-            bindings = <
-&trans     &kp SQT       &kp COMMA     &kp DOT       &kp P          &kp Y          &kp F          &kp G          &kp C          &kp R          &kp L          &trans
-&trans     &hml LGUI A   &hml LALT O   &hml LCTRL E  &hml LSHIFT U  &kp I          &kp D          &hmr RSHIFT H  &hmr RCTRL T   &hmr RALT N   &hmr RGUI S   &trans
-&trans     &kp SEMI      &kp Q         &kp J         &kp K          &kp X          &kp B          &kp M          &kp W          &kp V          &kp Z          &trans
-                                                  &trans       &trans       &trans        &trans      &trans      &trans
-            >;
-        };
-
-        colemak_layer {
-            display-name = "Colemak";
-// -----------------------------------------------------------------------------------------
-// |      |  Q  |  W  |  F  |  P  |  G  |   |  J  |  L  |  U  |  Y  |  ;  |      |
-// |      | A/GU| R/CT| S/AL| T/SH|  D  |   |  H  | N/SH| E/CT| I/AL| O/GU|      |
-// |      |     |  Z  |  X  |  C  |  V  |   |  B  |  K  |  M  |  ,  |  .  |  /   |
-
-            bindings = <
-&trans     &kp Q         &kp W          &kp F        &kp P          &kp G          &kp J          &kp L          &kp U          &kp Y          &kp SEMI       &trans
-&trans     &hml LGUI A   &hml LCTRL R   &hml LALT S  &hml LSHIFT T  &kp D          &kp H          &hmr RSHIFT N  &hmr RCTRL E   &hmr RALT I   &hmr RGUI O   &trans
-&trans     &kp Z         &kp X          &kp C        &kp V          &kp B          &kp K          &kp M          &kp COMMA      &kp DOT        &kp FSLH       &trans
-                                                  &trans       &trans       &trans        &trans      &trans      &trans
-            >;
-        };
-
-        workman_layer {
-            display-name = "Workman";
-// -----------------------------------------------------------------------------------------
-// |      |  Q  |  D  |  R  |  W  |  B  |   |  J  |  F  |  U  |  P  |  ;  |      |
-// |      | A/GU| S/AL| H/CT| T/SH|  G  |   |  Y  | N/SH| E/CT| O/AL| I/GU|      |
-// |      |     |  Z  |  X  |  M  |  C  |   |  V  |  K  |  L  |  ,  |  .  |  /   |
-
-            bindings = <
-&trans     &kp Q         &kp D         &kp R         &kp W          &kp B          &kp J          &kp F          &kp U          &kp P          &kp SEMI       &trans
-&trans     &hml LGUI A   &hml LALT S   &hml LCTRL H  &hml LSHIFT T  &kp G          &kp Y          &hmr RSHIFT N  &hmr RCTRL E   &hmr RALT O   &hmr RGUI I   &trans
-&trans     &kp Z         &kp X         &kp M         &kp C          &kp V          &kp K          &kp L          &kp COMMA      &kp DOT        &kp FSLH       &trans
-                                                  &trans       &trans       &trans        &trans      &trans      &trans
+                &trans             &kp F1             &kp F2             &kp F3             &kp F4             &kp F5             &kp F6             &kp F7             &kp F8             &kp F9             &kp F10            &trans
+                &trans             &kp F11            &kp F12            &trans             &trans             &trans             &trans             &trans             &trans             &trans             &trans             &trans
+                &trans             &trans             &trans             &trans             &trans             &trans             &trans             &trans             &trans             &trans             &trans             &trans
+                                                            &trans             &trans             &trans             &trans             &trans             &trans
             >;
         };
     };
