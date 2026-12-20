@@ -12,7 +12,7 @@ manifest:
       import: app/west.yml
     - name: nice-view-mod
       remote: roninyojimbo3
-      revision: df6781f3a524432f12f047c0486841c40342603c
+      revision: ca77128b3bad3998f732a727d2a763af563c7fd5
 
   self:
     path: config
